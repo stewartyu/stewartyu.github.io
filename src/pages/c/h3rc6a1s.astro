@@ -6,7 +6,6 @@
 // the browser only when someone taps "Save contact", so neither appears in
 // the page source.
 import { SITE, SOCIALS } from '../../consts';
-import EmailLink from '../../components/EmailLink.astro';
 
 const youtube = SOCIALS.find((s) => s.label === 'YouTube')?.href ?? '';
 ---
@@ -72,18 +71,7 @@ const youtube = SOCIALS.find((s) => s.label === 'YouTube')?.href ?? '';
             Follow @yellowfrostedwillow
           </a>
         </div>
-
-        <p class="show__ask">
-          Interested in a reading, workshop or partnership?
-          <EmailLink class="show__email">I’d love to hear from you.</EmailLink>
-        </p>
       </section>
-
-      <nav class="more" aria-label="More from Stewart">
-        <a href="/">stewartyu.com</a>
-        <a href="/shows/">All shows</a>
-        {youtube && <a href={youtube}>YouTube</a>}
-      </nav>
     </main>
 
     <script>
@@ -306,28 +294,7 @@ const youtube = SOCIALS.find((s) => s.label === 'YouTube')?.href ?? '';
     margin-top: 0.5rem;
   }
 
-  .show__ask {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.9375rem;
-    margin-top: 0.25rem;
-  }
 
-  .show__email {
-    color: var(--paper);
-    text-underline-offset: 0.2em;
-  }
 
-  .more {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 1.5rem;
-  }
 
-  .more a {
-    padding: 0.5rem 0;
-    color: var(--ink);
-    font-size: 0.9375rem;
-  }
 </style>
