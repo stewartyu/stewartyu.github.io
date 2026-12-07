@@ -1,0 +1,300 @@
+---
+// Digital business card, opened from the QR code Stewart shares in person.
+// Deliberately unlisted: nothing on the site links here, search engines are
+// told not to index or follow it, and the address isn't in robots.txt (which
+// is public). The email address is decoded and the contact file is built in
+// the browser only when someone taps "Save contact", so neither appears in
+// the page source.
+import { SITE, SOCIALS } from '../../consts';
+
+const youtube = SOCIALS.find((s) => s.label === 'YouTube')?.href ?? '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>{SITE.name} | {SITE.tagline}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#a8192a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Work+Sans:wght@400;600&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&text=%E9%BB%83%E6%9F%B3%E9%9C%9C&display=swap"
+    />
+  </head>
+  <body>
+    <main class="card">
+      <header class="me">
+        <img class="me__mark" src="/favicon.svg" alt="" width="72" height="72" />
+        <div>
+          <p class="me__name">Stewart Yu</p>
+          <p class="me__role">Composer &amp; lyricist</p>
+        </div>
+      </header>
+
+      <button
+        type="button"
+        class="btn btn--primary"
+        id="save-contact"
+        data-e={SITE.emailEncoded}
+        data-youtube={youtube}
+      >
+        Save contact
+      </button>
+
+      <section class="show" aria-labelledby="show-title">
+        <p class="show__eyebrow">Music &amp; lyrics for</p>
+        <h1 class="show__title" id="show-title">
+          Yellow Frosted Willow
+          <span class="show__zh" lang="zh-Hant">黃柳霜</span>
+        </h1>
+        <p class="show__sub">The Anna May Wong musical</p>
+        <p class="show__logline">
+          The story of Anna May Wong, Hollywood’s first Chinese-American movie star, and her search
+          for acceptance from the film industry, the American public, and her own Chinese heritage.
+        </p>
+        <p class="show__credit">Book by Angela Wong · Music &amp; lyrics by Stewart Yu</p>
+
+        <div class="show__links">
+          <a class="btn btn--light" href="https://www.yellowfrostedwillow.com/">Visit the show’s site</a>
+          <a class="btn btn--light" href="https://www.instagram.com/yellowfrostedwillow/">
+            Follow @yellowfrostedwillow
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const button = document.getElementById('save-contact') as HTMLButtonElement | null;
+
+      // vCard text values escape backslashes, commas and semicolons.
+      const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;');
+
+      async function monogramBase64(): Promise<string> {
+        try {
+          const res = await fetch('/apple-touch-icon.png');
+          if (!res.ok) return '';
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          let bin = '';
+          bytes.forEach((b) => (bin += String.fromCharCode(b)));
+          return btoa(bin);
+        } catch {
+          return '';
+        }
+      }
+
+      button?.addEventListener('click', async () => {
+        const email = atob(button.dataset.e ?? '');
+        const photo = await monogramBase64();
+        const lines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Yu;Stewart;;;',
+          'FN:Stewart Yu',
+          `TITLE:${esc('Composer & lyricist')}`,
+          email && `EMAIL;TYPE=INTERNET:${email}`,
+          'URL:https://www.stewartyu.com',
+          'item1.URL:https://www.yellowfrostedwillow.com',
+          'item1.X-ABLabel:Yellow Frosted Willow',
+          'X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/yellowfrostedwillow/',
+          button.dataset.youtube && `X-SOCIALPROFILE;TYPE=youtube:${button.dataset.youtube}`,
+          `NOTE:${esc('Music & lyrics, Yellow Frosted Willow: the Anna May Wong musical.')}`,
+          photo && `PHOTO;ENCODING=b;TYPE=PNG:${photo}`,
+          'END:VCARD',
+        ].filter(Boolean);
+
+        const file = new File([lines.join('\r\n') + '\r\n'], 'Stewart Yu.vcf', { type: 'text/vcard' });
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --cream: #f6f0e6;
+    --paper: #fffdf8;
+    --ink: #221d18;
+    --muted: #6b6259;
+    --red: #a8192a;
+    --red-dark: #861221;
+    --serif: 'Libre Caslon Text', Georgia, serif;
+    --display: 'Libre Caslon Display', Georgia, serif;
+    --sans: 'Work Sans', system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .card {
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .me {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .me__mark {
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .me__name {
+    font-family: var(--display);
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+
+  .me__role {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border-radius: 999px;
+    border: 0;
+    font: 600 1rem/1.2 var(--sans);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn--primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn--primary:hover {
+    background: #000;
+  }
+
+  .btn--light {
+    background: var(--paper);
+    color: var(--red-dark);
+  }
+
+  .btn--light:hover {
+    background: #fff;
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  .show {
+    background: var(--red);
+    color: var(--paper);
+    border-radius: 1.25rem;
+    padding: 1.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .show .btn:focus-visible {
+    outline-color: var(--paper);
+  }
+
+  .show__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .show__title {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .show__zh {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: 0.2em;
+  }
+
+  .show__sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.125rem;
+  }
+
+  .show__logline {
+    font-size: 0.9375rem;
+  }
+
+  .show__credit {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+  }
+
+  .show__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+  }
+
+
+
+
+</style>
