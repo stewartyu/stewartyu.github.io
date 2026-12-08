@@ -10,7 +10,7 @@ image: "/img/shows/yellow-frosted-willow.jpg"
 website: "https://www.yellowfrostedwillow.com/"
 songs:
   - title: "Anything I Dream"
-    embed: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2417982585&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&visual=false"
+    embed: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2452864284&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&visual=false"
 history:
   - year: "2026"
     event: "First concert of songs from the show, Nov. 23, Don't Tell Mama, NYC"
