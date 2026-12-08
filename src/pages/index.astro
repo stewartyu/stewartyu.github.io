@@ -22,12 +22,19 @@ const youtube = SOCIALS.find((s) => s.label === 'YouTube');
   <section class="section">
     <div class="container hero">
       <div class="hero__text">
-        <h1 class="hero__title">Songs<br />for the<br /><span>stage.</span></h1>
+        <div>
+          <p class="eyebrow">Composer &amp; lyricist · New York</p>
+          <h1 class="hero__title">Hi, I'm<br />Stewart!</h1>
+        </div>
         <p class="lede">
-          Hi, I'm Stewart! Award-winning composer and lyricist based in New York. Currently developing <a
-            href="/shows/yellow-frosted-willow/">a new musical</a
-          > about Anna May Wong.
+          Award-winning writer of new musicals, from a '90s teen-sitcom spoof to my current project, <a
+            href="/shows/yellow-frosted-willow/">a musical about Anna May Wong</a
+          >.
         </p>
+        <div class="hero__actions">
+          <a class="button" href="/shows/">See the shows</a>
+          <a class="button button--outline" href="/contact/">Get in touch</a>
+        </div>
       </div>
       <Image src={headshot} alt="Stewart Yu" class="hero__photo" width={480} loading="eager" />
     </div>
@@ -117,14 +124,20 @@ const youtube = SOCIALS.find((s) => s.label === 'YouTube');
     gap: 2rem;
   }
 
-  .hero__title {
-    margin: 0;
-    font-size: clamp(3.5rem, 9vw, 8rem);
-    line-height: 0.86;
+  .hero .eyebrow {
+    margin-bottom: 1.25rem;
   }
 
-  .hero__title span {
-    color: var(--accent);
+  .hero__title {
+    margin: 0;
+    font-size: clamp(3rem, 6.5vw, 5.25rem);
+    line-height: 1.02;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
   .hero .lede {
